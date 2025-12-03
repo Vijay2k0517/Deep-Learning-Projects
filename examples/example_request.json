@@ -1,0 +1,8 @@
+{
+  "frontend": "React",
+  "backend": "FastAPI",
+  "database": "PostgreSQL",
+  "requirements": "Build a task management application with user authentication, project creation, task assignment, and real-time notifications. Include role-based access control for admin and regular users.",
+  "ai_provider": "openai"
+}
+
