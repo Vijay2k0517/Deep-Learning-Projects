@@ -12,29 +12,36 @@ import { Sparkles } from 'lucide-react'
 import { useToast } from '@/hooks/use-toast'
 
 const frontendOptions = [
-  { value: 'react', label: 'React' },
-  { value: 'nextjs', label: 'Next.js' },
-  { value: 'vue', label: 'Vue.js' },
-  { value: 'angular', label: 'Angular' },
-  { value: 'svelte', label: 'Svelte' },
+  { value: 'React', label: 'React' },
+  { value: 'Vue.js', label: 'Vue.js' },
+  { value: 'Angular', label: 'Angular' },
+  { value: 'Next.js', label: 'Next.js' },
+  { value: 'Svelte', label: 'Svelte' },
+  { value: 'Nuxt.js', label: 'Nuxt.js' },
+  { value: 'Remix', label: 'Remix' },
+  { value: 'Solid.js', label: 'Solid.js' },
 ]
 
 const backendOptions = [
-  { value: 'nodejs', label: 'Node.js + Express' },
-  { value: 'python-flask', label: 'Python + Flask' },
-  { value: 'python-django', label: 'Python + Django' },
-  { value: 'ruby-rails', label: 'Ruby on Rails' },
-  { value: 'golang', label: 'Go' },
-  { value: 'java-spring', label: 'Java + Spring Boot' },
+  { value: 'FastAPI', label: 'FastAPI' },
+  { value: 'Express.js', label: 'Express.js' },
+  { value: 'NestJS', label: 'NestJS' },
+  { value: 'Django', label: 'Django' },
+  { value: 'Flask', label: 'Flask' },
+  { value: 'Spring Boot', label: 'Spring Boot' },
+  { value: 'Ruby on Rails', label: 'Ruby on Rails' },
+  { value: 'Laravel', label: 'Laravel' },
 ]
 
 const databaseOptions = [
-  { value: 'postgresql', label: 'PostgreSQL' },
-  { value: 'mongodb', label: 'MongoDB' },
-  { value: 'mysql', label: 'MySQL' },
-  { value: 'redis', label: 'Redis' },
-  { value: 'firebase', label: 'Firebase' },
-  { value: 'supabase', label: 'Supabase' },
+  { value: 'PostgreSQL', label: 'PostgreSQL' },
+  { value: 'MongoDB', label: 'MongoDB' },
+  { value: 'MySQL', label: 'MySQL' },
+  { value: 'SQLite', label: 'SQLite' },
+  { value: 'Redis', label: 'Redis' },
+  { value: 'Cassandra', label: 'Cassandra' },
+  { value: 'DynamoDB', label: 'DynamoDB' },
+  { value: 'Firebase', label: 'Firebase' },
 ]
 
 export default function Home() {
@@ -44,6 +51,7 @@ export default function Home() {
   const [userRequirements, setUserRequirements] = useState('')
   const [generatedPrompts, setGeneratedPrompts] = useState(null)
   const [loading, setLoading] = useState(false)
+  const [promptType, setPromptType] = useState('separate') // 'separate' or 'fullstack'
   const { toast } = useToast()
 
   const isFormValid = selectedFrontend && selectedBackend && selectedDatabase && userRequirements.trim()
@@ -55,7 +63,9 @@ export default function Home() {
     setGeneratedPrompts(null)
 
     try {
-      const response = await fetch('/api/generate', {
+      const endpoint = promptType === 'fullstack' ? '/api/generate-full-stack' : '/api/generate'
+      
+      const response = await fetch(endpoint, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -72,8 +82,24 @@ export default function Home() {
         throw new Error('Failed to generate prompts')
       }
 
-      const data = await response.json()
-      setGeneratedPrompts(data.prompts)
+      const result = await response.json()
+      
+      // Map backend response to frontend format
+      if (result.success && result.data) {
+        if (promptType === 'fullstack') {
+          setGeneratedPrompts({
+            frontend: result.data.frontendPrompt,
+            backend: result.data.backendPrompt,
+            fullstack: result.data.fullStackPrompt,
+          })
+        } else {
+          setGeneratedPrompts({
+            frontend: result.data.frontendPrompt,
+            backend: result.data.backendPrompt,
+            database: result.data.databasePrompt,
+          })
+        }
+      }
 
       toast({
         title: 'Success!',
@@ -170,6 +196,41 @@ export default function Home() {
               onChange={setUserRequirements}
               placeholder="Example: I need to build a task management app with user authentication, real-time updates, and drag-and-drop functionality..."
             />
+            
+            {/* Prompt Type Selection */}
+            <div className="mt-6 pt-6 border-t border-slate-200 dark:border-slate-700">
+              <label className="text-sm font-medium text-slate-700 dark:text-slate-300 mb-3 block">
+                Prompt Type
+              </label>
+              <div className="grid grid-cols-2 gap-4">
+                <button
+                  onClick={() => setPromptType('separate')}
+                  className={`p-4 rounded-xl border-2 transition-all ${
+                    promptType === 'separate'
+                      ? 'border-blue-500 bg-blue-50 dark:bg-blue-950/30'
+                      : 'border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600'
+                  }`}
+                >
+                  <div className="text-left">
+                    <div className="font-semibold text-slate-900 dark:text-slate-100 mb-1">Separate Prompts</div>
+                    <div className="text-xs text-slate-600 dark:text-slate-400">Frontend, Backend, Database</div>
+                  </div>
+                </button>
+                <button
+                  onClick={() => setPromptType('fullstack')}
+                  className={`p-4 rounded-xl border-2 transition-all ${
+                    promptType === 'fullstack'
+                      ? 'border-blue-500 bg-blue-50 dark:bg-blue-950/30'
+                      : 'border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600'
+                  }`}
+                >
+                  <div className="text-left">
+                    <div className="font-semibold text-slate-900 dark:text-slate-100 mb-1">Full-Stack</div>
+                    <div className="text-xs text-slate-600 dark:text-slate-400">Complete end-to-end guide</div>
+                  </div>
+                </button>
+              </div>
+            </div>
           </div>
         </motion.div>
 
@@ -200,23 +261,32 @@ export default function Home() {
             </h2>
             <div className="grid md:grid-cols-1 gap-6">
               <PromptCard
-                title="Frontend Prompt"
+                title={promptType === 'fullstack' ? 'Frontend Implementation' : 'Frontend Prompt'}
                 content={generatedPrompts?.frontend || ''}
                 loading={loading}
                 gradient="from-blue-500 to-cyan-500"
               />
               <PromptCard
-                title="Backend Prompt"
+                title={promptType === 'fullstack' ? 'Backend + Database' : 'Backend Prompt'}
                 content={generatedPrompts?.backend || ''}
                 loading={loading}
                 gradient="from-indigo-500 to-purple-500"
               />
-              <PromptCard
-                title="Database Prompt"
-                content={generatedPrompts?.database || ''}
-                loading={loading}
-                gradient="from-purple-500 to-pink-500"
-              />
+              {promptType === 'fullstack' ? (
+                <PromptCard
+                  title="Full-Stack End-to-End"
+                  content={generatedPrompts?.fullstack || ''}
+                  loading={loading}
+                  gradient="from-purple-500 to-pink-500"
+                />
+              ) : (
+                <PromptCard
+                  title="Database Prompt"
+                  content={generatedPrompts?.database || ''}
+                  loading={loading}
+                  gradient="from-purple-500 to-pink-500"
+                />
+              )}
             </div>
           </motion.div>
         )}

@@ -1,97 +1,88 @@
-# StackPrompt Backend
+# StackPrompt Backend - Simplified
 
-AI-powered prompt generator backend for developers. Built with FastAPI for speed, clean architecture, and easy deployment.
+A streamlined single-file FastAPI application for AI-powered prompt generation.
 
-## 🚀 Features
+## Features
 
-- **AI Prompt Generation**: Generate frontend, backend, and database prompts based on tech stack selections
-- **Multiple AI Providers**: Support for OpenAI, Anthropic (Claude), and Google Gemini
-- **Flexible Database**: Support for SQLite (default), PostgreSQL, and MongoDB
-- **Rate Limiting**: Built-in rate limiting (50 requests/day for free users)
-- **Clean Architecture**: Modular, scalable, production-ready codebase
-- **Auto Documentation**: Automatic API documentation with FastAPI
+- ✨ Single-file architecture for simplicity
+- 🤖 Multi-provider AI support (OpenAI, Anthropic Claude, Google Gemini)
+- 🚀 Fast and lightweight
+- 📝 Comprehensive prompt generation for frontend, backend, and database
+- 🔄 Automatic provider fallback
 
-## 📁 Project Structure
+## Quick Start
 
-```
-/backend
-  /src
-    /routes
-    /controllers
-    /services
-    /templates
-    /models
-    /db
-    /middlewares
-    /utils
-    /config
-  main.py
-  requirements.txt
-  env.example
+### Prerequisites
+
+- Python 3.9+
+- At least one AI provider API key (OpenAI, Anthropic, or Google)
+
+### Installation
+
+1. Clone the repository and navigate to the backend directory:
+
+```bash
+cd backend
 ```
 
-## 🛠 Installation
+2. Install dependencies:
 
-1. **Clone the repository**
-   ```bash
-   cd backend
-   ```
+```bash
+pip install -r requirements.txt
+```
 
-2. **Create virtual environment**
-   ```bash
-   python -m venv venv
-   source venv/bin/activate  # On Windows: venv\Scripts\activate
-   ```
+3. Set up environment variables:
 
-3. **Install dependencies**
-   ```bash
-   pip install -r requirements.txt
-   ```
+```bash
+# Copy the example file
+cp .env.example .env
 
-4. **Configure environment**
-   ```bash
-   cp env.example .env
-   # Edit .env with your API keys and configuration
-   ```
+# Edit .env and add your API keys
+```
 
-5. **Initialize database**
-   ```bash
-   python -m alembic upgrade head
-   ```
+4. Run the server:
 
-6. **Run the server**
-   ```bash
-   uvicorn main:app --reload --host 0.0.0.0 --port 8000
-   ```
+```bash
+python main.py
+```
 
-## 🔑 Environment Variables
+The API will be available at `http://localhost:8000`
 
-See `env.example` for all configuration options. Key variables:
+## API Documentation
 
-- `DATABASE_TYPE`: sqlite, postgresql, or mongodb
-- `DATABASE_URL`: Database connection string
-- `OPENAI_API_KEY`: OpenAI API key
-- `ANTHROPIC_API_KEY`: Anthropic API key
-- `GOOGLE_API_KEY`: Google Gemini API key
-- `DEFAULT_AI_PROVIDER`: openai, anthropic, or gemini
-- `RATE_LIMIT_PER_DAY`: Rate limit per user (default: 50)
+Once the server is running, visit:
 
-## 📡 API Endpoints
+- Swagger UI: `http://localhost:8000/docs`
+- ReDoc: `http://localhost:8000/redoc`
 
-### POST /api/generate
-Generate AI prompts based on tech stack selections.
+## API Endpoints
+
+### GET `/`
+
+Health check endpoint
+
+### GET `/api/tech-stacks`
+
+Get available frontend, backend, and database technology options
+
+### POST `/api/generate`
+
+Generate AI-powered prompts based on tech stack selections
 
 **Request Body:**
+
 ```json
 {
   "frontend": "React",
   "backend": "FastAPI",
   "database": "PostgreSQL",
-  "requirements": "Build a task management app with user authentication"
+  "requirements": "Build a social media platform with user authentication and real-time messaging",
+  "ai_provider": "openai"
 }
 ```
 
 **Response:**
+
 ```json
 {
   "success": true,
@@ -100,42 +91,56 @@ Generate AI prompts based on tech stack selections.
     "backendPrompt": "...",
     "databasePrompt": "..."
   },
-  "timestamp": "2024-01-15T10:30:00Z"
+  "timestamp": "2025-12-04T10:30:00"
 }
 ```
 
-### GET /api/tech-stacks
-Get available tech stack options.
+## Environment Variables
 
-**Response:**
-```json
-{
-  "frontend": ["React", "Vue.js", "Angular", "Next.js", "Svelte"],
-  "backend": ["FastAPI", "Express.js", "NestJS", "Django", "Flask"],
-  "database": ["PostgreSQL", "MongoDB", "MySQL", "SQLite", "Redis"]
-}
+| Variable              | Description                                | Required                |
+| --------------------- | ------------------------------------------ | ----------------------- |
+| `OPENAI_API_KEY`      | OpenAI API key                             | At least one            |
+| `ANTHROPIC_API_KEY`   | Anthropic (Claude) API key                 | At least one            |
+| `GOOGLE_API_KEY`      | Google (Gemini) API key                    | At least one            |
+| `DEFAULT_AI_PROVIDER` | Default provider (openai/anthropic/gemini) | No (defaults to openai) |
+
+## Supported Tech Stacks
+
+### Frontend
+
+React, Vue.js, Angular, Next.js, Svelte, Nuxt.js, Remix, Solid.js
+
+### Backend
+
+FastAPI, Express.js, NestJS, Django, Flask, Spring Boot, Ruby on Rails, Laravel
+
+### Database
+
+PostgreSQL, MongoDB, MySQL, SQLite, Redis, Cassandra, DynamoDB, Firebase
+
+## Architecture
+
+The entire backend is contained in a single `main.py` file for simplicity:
+
+- No database - stateless prompt generation
+- No complex folder structure
+- Easy to understand and modify
+- Fast deployment
+
+## Development
+
+Run with auto-reload:
+
+```bash
+python main.py
 ```
 
-### POST /api/save
-Save generated prompt to database.
+Or use uvicorn directly:
 
-### GET /api/history
-Get saved prompts for a user.
+```bash
+uvicorn main:app --reload --host 0.0.0.0 --port 8000
+```
 
-## 📚 API Documentation
-
-Once the server is running, visit:
-- **Swagger UI**: http://localhost:8000/docs
-- **ReDoc**: http://localhost:8000/redoc
-
-## 🚢 Deployment
-
-See `DEPLOYMENT.md` for detailed deployment instructions for:
-- Render
-- Railway
-- Vercel Serverless
-
-## 📝 License
+## License
 
 MIT
-
